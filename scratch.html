@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Utah Landscape Photography | From-Scratch Page</title>
+    <!-- Custom from-scratch stylesheet ONLY (no Bootstrap) -->
+    <link rel="stylesheet" href="css/scratch.css" />
+</head>
+<body id="top">
+
+    <!-- Div 1: Navigation back to Professional Site & AI Web App -->
+    <div class="top-nav">
+        <span class="brand-title">Utah Landscape Photography</span>
+        <div>
+            <a href="index.html">Professional Portfolio</a>
+            <a href="resume.html">Resume</a>
+            <a href="app.html">Utah Wordle</a>
+        </div>
+    </div>
+
+    <!-- Div 2: Hero Section with On-Page Anchor -->
+    <div class="hero-box">
+        <h1>Chasing Light Across Utah</h1>
+        <p>From snow-dusted Wasatch peaks above Provo to the red-rock canyons of southern Utah, this page explores the locations, field techniques, and visitor trends behind Utah landscape photography.</p>
+        <a class="anchor-btn" href="#tableau-data">Jump to Interactive Utah Parks Data &darr;</a>
+    </div>
+
+    <!-- Div 3: Main Content Container -->
+    <div class="page-container">
+
+        <!-- Featured Photo Card -->
+        <div class="content-card">
+            <h2>Featured Field Capture</h2>
+            <p>Utah offers dramatic elevation changes within a 30-minute drive—making it possible to photograph alpine reflections, misty winter ridges, and valley sunsets all in the same week.</p>
+            <!-- Save one of your own Utah photos as assets/img/utah-landscape.jpg -->
+             <img class="featured-photo" src="assets/utah-landscape.png" alt="Snowy Utah mountain landscape" />            <p class="photo-caption">Original Utah landscape capture from the Wasatch Front.</p>
+        </div>
+
+        <!-- Nested List Card (Unordered list inside an Ordered list) -->
+        <div class="content-card">
+            <h2>Top 3 Utah Regions &amp; Must-Shoot Locations</h2>
+            <ol>
+                <li>The Wasatch Front &amp; Provo Canyon
+                    <ul>
+                        <li>Sundance Resort — golden autumn aspens and alpine ridgelines</li>
+                        <li>Battle Creek Falls — tucked-away canyon textures and waterfall light</li>
+                        <li>Mount Timpanogos — high-elevation granite peaks and alpenglow</li>
+                    </ul>
+                </li>
+                <li>Utah Valley &amp; High-Desert Overlooks
+                    <ul>
+                        <li>Utah Lake Shoreline — reflective sunsets against the mountain backdrop</li>
+                        <li>Mount Nebo Scenic Byway — sweeping vistas and dark-sky stargazing</li>
+                    </ul>
+                </li>
+                <li>Southern Utah's Mighty 5 National Parks
+                    <ul>
+                        <li>Arches National Park — sandstone windows framed at blue hour</li>
+                        <li>Zion National Park — towering canyon walls and Virgin River reflections</li>
+                        <li>Bryce Canyon National Park — frost-dusted hoodoos at sunrise</li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+
+        <!-- Embedded YouTube Video Card -->
+        <div class="content-card">
+            <h2>In the Field: Photographing Utah's Landscapes</h2>
+            <p>Planning around golden hour, weather fronts, and desert dust is half the craft of landscape photography in Utah.</p>
+            <div class="video-wrapper">
+                <iframe
+                    src="https://www.youtube.com/embed/bftAUxigJo4"
+                    title="Utah Landscape Photography"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen>
+                </iframe>
+            </div>
+        </div>
+
+        <!-- Live Interactive Tableau Visualization Card (On-Page Anchor Target) -->
+        <div class="content-card" id="tableau-data">
+            <h2>Interactive Data: Utah's Mighty 5 National Parks Visitation</h2>
+            <p>Knowing when crowds peak helps landscape photographers time quieter sunrise shoots and plan shoulder-season trips. Interact with the live Tableau dashboard below to explore annual visitation across Utah's five national parks:</p>
+
+            <div class="tableauPlaceholder" id="vizUtahParks" style="position: relative">
+                <noscript>
+                    <a href="https://public.tableau.com/app/profile/gary.buckley/viz/UtahNationalParks_15972940243770/Dashboard1">
+                        <img alt="Utah National Parks Dashboard" src="https://public.tableau.com/static/images/Ut/UtahNationalParks_15972940243770/Dashboard1/1_rss.png" style="border: none" />
+                    </a>
+                </noscript>
+                <object class="tableauViz" style="display:none;">
+                    <param name="host_url" value="https%3A%2F%2Fpublic.tableau.com%2F" />
+                    <param name="embed_code_version" value="3" />
+                    <param name="site_root" value="" />
+                    <param name="name" value="UtahNationalParks_15972940243770/Dashboard1" />
+                    <param name="tabs" value="no" />
+                    <param name="toolbar" value="yes" />
+                    <param name="animate_transition" value="yes" />
+                    <param name="display_static_image" value="yes" />
+                    <param name="display_spinner" value="yes" />
+                    <param name="display_overlay" value="yes" />
+                    <param name="display_count" value="yes" />
+                    <param name="language" value="en-US" />
+                </object>
+            </div>
+            <script type="text/javascript">
+                var divElement = document.getElementById('vizUtahParks');
+                var vizElement = divElement.getElementsByTagName('object')[0];
+                vizElement.style.width = '100%';
+                vizElement.style.height = '720px';
+                var scriptElement = document.createElement('script');
+                scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+                vizElement.parentNode.insertBefore(scriptElement, vizElement);
+            </script>
+        </div>
+
+    </div>
+
+    <!-- Div 4: Footer with Back-to-Top Anchor -->
+    <div class="scratch-footer">
+        <p>Built from scratch with HTML5 &amp; CSS3 by Darren Hintze &middot; <a href="#top">Back to Top &uarr;</a> &middot; <a href="index.html">Return to Portfolio</a></p>
+    </div>
+
+</body>
+</html>

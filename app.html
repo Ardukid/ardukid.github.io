@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Utah Wordle | Interactive Web App</title>
+    <style>
+        :root {
+            --bg-sand: #f4f1ea;
+            --forest: #233d32;
+            --forest-dark: #192c24;
+            --terracotta: #b85d3b;
+            --terracotta-hover: #9c4b2d;
+            --gold: #c98a2c;
+            --correct: #2e6f4e;
+            --present: #c98a2c;
+            --absent: #5c6670;
+            --tile-border: #cfc7b8;
+            --tile-filled: #7c7568;
+            --text-main: #1f2933;
+            --text-muted: #52606d;
+            --card-bg: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-sand);
+            color: var(--text-main);
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Navigation */
+        .top-bar {
+            background-color: var(--forest);
+            color: #f4f1ea;
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            border-bottom: 4px solid var(--terracotta);
+        }
+
+        .top-bar .title-group {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+        }
+
+        .top-bar h1 {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.4rem;
+            letter-spacing: 0.5px;
+        }
+
+        .top-bar .tag {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            background-color: var(--terracotta);
+            color: #ffffff;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+        }
+
+        .nav-links a {
+            color: #e2e8e4;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-left: 16px;
+        }
+
+        .nav-links a:hover {
+            color: #e8b06b;
+            text-decoration: underline;
+        }
+
+        /* Main Layout */
+        main {
+            flex: 1;
+            width: 100%;
+            max-width: 540px;
+            margin: 0 auto;
+            padding: 20px 16px 32px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Stats Strip */
+        .stats-bar {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .stat-box {
+            background: var(--card-bg);
+            border: 1px solid #e0d8c8;
+            border-radius: 8px;
+            padding: 8px 6px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--forest);
+            line-height: 1.2;
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.4px;
+        }
+
+        /* Controls & Hint Area */
+        .controls-row {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 6px;
+            padding: 8px 14px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.1s ease;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-hint {
+            background-color: #e6dfd1;
+            color: var(--forest);
+        }
+
+        .btn-hint:hover {
+            background-color: #d9cfb9;
+        }
+
+        .btn-primary {
+            background-color: var(--terracotta);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--terracotta-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--forest);
+            color: #ffffff;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--forest-dark);
+        }
+
+        .hint-banner {
+            width: 100%;
+            background: #fff9ef;
+            border: 1px solid #e3cfa8;
+            border-left: 4px solid var(--gold);
+            border-radius: 6px;
+            padding: 10px 14px;
+            margin-bottom: 12px;
+            font-size: 0.88rem;
+            color: #4a3a1e;
+            display: none;
+        }
+
+        .hint-banner.visible {
+            display: block;
+        }
+
+        /* Toast Message */
+        .toast-slot {
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+        }
+
+        .toast {
+            background-color: var(--forest-dark);
+            color: #ffffff;
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            opacity: 0;
+            transform: translateY(-4px);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Wordle Grid */
+        .board {
+            display: grid;
+            grid-template-rows: repeat(6, 1fr);
+            gap: 7px;
+            margin-bottom: 20px;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 7px;
+        }
+
+        .row.shake {
+            animation: shake 0.4s ease;
+        }
+
+        .tile {
+            width: 58px;
+            height: 58px;
+            border: 2px solid var(--tile-border);
+            background-color: var(--card-bg);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            user-select: none;
+            transition: transform 0.1s ease, border-color 0.1s ease;
+        }
+
+        .tile.filled {
+            border-color: var(--tile-filled);
+            animation: pop 0.12s ease;
+        }
+
+        .tile.flip {
+            animation: flip 0.5s ease forwards;
+        }
+
+        .tile.correct {
+            background-color: var(--correct);
+            border-color: var(--correct);
+            color: #ffffff;
+        }
+
+        .tile.present {
+            background-color: var(--present);
+            border-color: var(--present);
+            color: #ffffff;
+        }
+
+        .tile.absent {
+            background-color: var(--absent);
+            border-color: var(--absent);
+            color: #ffffff;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+
+        @keyframes flip {
+            0% { transform: rotateX(0deg); }
+            50% { transform: rotateX(90deg); }
+            100% { transform: rotateX(0deg); }
+        }
+
+        /* End-of-Round Fact Card */
+        .result-card {
+            width: 100%;
+            background: var(--card-bg);
+            border: 1px solid #dcd3c1;
+            border-top: 4px solid var(--forest);
+            border-radius: 10px;
+            padding: 18px 20px;
+            margin-bottom: 18px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            display: none;
+            text-align: center;
+        }
+
+        .result-card.visible {
+            display: block;
+        }
+
+        .result-card h2 {
+            margin: 0 0 6px;
+            font-family: Georgia, "Times New Roman", serif;
+            color: var(--forest);
+            font-size: 1.3rem;
+        }
+
+        .result-word {
+            display: inline-block;
+            background: var(--bg-sand);
+            color: var(--terracotta);
+            font-weight: 800;
+            letter-spacing: 2px;
+            padding: 3px 10px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+
+        .result-fact {
+            margin: 0 0 14px;
+            color: var(--text-muted);
+            font-size: 0.93rem;
+            line-height: 1.5;
+        }
+
+        .result-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* On-Screen Keyboard */
+        .keyboard {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            user-select: none;
+        }
+
+        .key-row {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .key {
+            height: 48px;
+            min-width: 34px;
+            flex: 1;
+            max-width: 44px;
+            border: none;
+            border-radius: 6px;
+            background-color: #dcd5c7;
+            color: var(--text-main);
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .key:hover {
+            background-color: #cfc6b4;
+        }
+
+        .key.wide {
+            flex: 1.6;
+            max-width: 72px;
+            font-size: 0.8rem;
+        }
+
+        .key.correct {
+            background-color: var(--correct);
+            color: #ffffff;
+        }
+
+        .key.present {
+            background-color: var(--present);
+            color: #ffffff;
+        }
+
+        .key.absent {
+            background-color: var(--absent);
+            color: #ffffff;
+        }
+
+        footer {
+            text-align: center;
+            padding: 16px;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 440px) {
+            .tile {
+                width: 52px;
+                height: 52px;
+                font-size: 1.5rem;
+            }
+            .key {
+                height: 44px;
+                font-size: 0.82rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-bar">
+        <div class="title-group">
+            <h1>Utah Wordle</h1>
+            <span class="tag">5-Letter Trail Edition</span>
+        </div>
+        <nav class="nav-links">
+            <a href="scratch.html">&larr; Back to Photography Page</a>
+            <a href="index.html">Portfolio</a>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Persistent Stats -->
+        <section class="stats-bar" aria-label="Game Statistics">
+            <div class="stat-box">
+                <div class="stat-value" id="statPlayed">0</div>
+                <div class="stat-label">Played</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="statWinPct">0%</div>
+                <div class="stat-label">Win %</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="statStreak">0</div>
+                <div class="stat-label">Streak</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="statBest">0</div>
+                <div class="stat-label">Best</div>
+            </div>
+        </section>
+
+        <!-- Action Controls -->
+        <div class="controls-row">
+            <button class="btn btn-hint" id="hintBtn" type="button">Trail Hint (0/4)</button>
+            <button class="btn btn-secondary" id="newGameBtn" type="button">New Word</button>
+        </div>
+
+        <!-- Hint Box -->
+        <div class="hint-banner" id="hintBanner"></div>
+
+        <!-- Feedback Toast -->
+        <div class="toast-slot">
+            <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        </div>
+
+        <!-- 6x5 Wordle Board -->
+        <section class="board" id="board" aria-label="Wordle Board"></section>
+
+        <!-- Post-Game Fact & Share Card -->
+        <section class="result-card" id="resultCard">
+            <h2 id="resultHeading">Trail Complete!</h2>
+            <div class="result-word" id="resultWord">PROVO</div>
+            <p class="result-fact" id="resultFact"></p>
+            <div class="result-actions">
+                <button class="btn btn-secondary" id="shareBtn" type="button">Copy Share Grid</button>
+                <button class="btn btn-primary" id="playAgainBtn" type="button">Play Next Utah Word</button>
+            </div>
+        </section>
+
+        <!-- On-Screen Keyboard -->
+        <section class="keyboard" id="keyboard" aria-label="On-screen Keyboard"></section>
+    </main>
+
+    <footer>
+        Guess the 5-letter Utah city, park, or landscape term in 6 tries. Green = right spot, Gold = wrong spot.
+    </footer>
+
+    <script>
+        const UTAH_WORDS = [
+            { word: "PROVO", category: "Utah City", clue: "Home to BYU and nestled below Y Mountain.", fact: "Provo sits in Utah Valley at the base of the Wasatch Range, minutes from Provo Canyon and Utah Lake." },
+            { word: "BRYCE", category: "National Park", clue: "Southern Utah park famous for glowing red-rock spires.", fact: "Bryce Canyon National Park holds the largest concentration of hoodoos on Earth, especially dramatic at sunrise." },
+            { word: "OGDEN", category: "Utah City", clue: "Historic railroad hub north of Salt Lake City.", fact: "Ogden was a major junction for the Transcontinental Railroad and sits right against the rugged Wasatch Front." },
+            { word: "LOGAN", category: "Utah City", clue: "Cache Valley college town near Bear Lake.", fact: "Logan Canyon is one of northern Utah's premier autumn drives for golden aspens and maples." },
+            { word: "CEDAR", category: "Utah City", clue: "Southern Utah gateway city known for its Shakespeare festival.", fact: "Cedar City sits at 5,800 feet and serves as a hub for visiting Zion, Bryce Canyon, and Cedar Breaks." },
+            { word: "KANAB", category: "Utah City", clue: "Red-rock town nicknamed 'Little Hollywood.'", fact: "More than a hundred classic Western films and TV shows were filmed in the canyons surrounding Kanab." },
+            { word: "HEBER", category: "Utah Valley & Town", clue: "High mountain valley just up Provo Canyon.", fact: "Heber Valley is known for its scenic steam railroad, alpine meadows, and views of Mount Timpanogos." },
+            { word: "PRICE", category: "Utah City", clue: "Carbon County hub near Nine Mile Canyon.", fact: "Price is the gateway to Nine Mile Canyon, often called the world's longest art gallery for its ancient rock art." },
+            { word: "MANTI", category: "Utah City", clue: "Sanpete Valley town known for its hilltop limestone temple.", fact: "Manti's pioneer temple was built from local oolitic limestone quarried directly from the hillside beneath it." },
+            { word: "NEPHI", category: "Utah City", clue: "Juab County town sitting near Mount Nebo.", fact: "Nephi marks the southern entrance to the Mount Nebo Scenic Byway, a favorite overlook for Utah photographers." },
+            { word: "DELTA", category: "Utah City", clue: "Western Utah desert town surrounded by volcanic fields.", fact: "Near Delta lie ancient lava tubes, trilobite fossil beds, and some of the darkest night skies in the state." },
+            { word: "SANDY", category: "Utah City", clue: "Salt Lake Valley city at the mouth of Little Cottonwood Canyon.", fact: "Sandy sits right below the granite cliffs leading up to Snowbird and Alta ski resorts." },
+            { word: "UINTA", category: "Mountain Range", clue: "Utah's highest mountain range, running east-to-west.", fact: "The Uinta Mountains are the highest east-west trending range in the contiguous U.S., home to Kings Peak (13,528 ft)." },
+            { word: "ASPEN", category: "Mountain Flora", clue: "White-barked trees that turn brilliant gold in fall.", fact: "Utah's Pando aspen grove in Fishlake National Forest is one of the largest living organisms on Earth." },
+            { word: "RIDGE", category: "Landform", clue: "A long, narrow highland crest separating two valleys.", fact: "High mountain ridges along the Wasatch catch the first pink alpenglow minutes before sunrise hits the valley floor." },
+            { word: "BUTTE", category: "Desert Landform", clue: "An isolated, steep-sided hill with a flat top.", fact: "Iconic sandstone buttes in Monument Valley and Capitol Reef were sculpted by millions of years of wind and water." },
+            { word: "MESAS", category: "Desert Landform", clue: "Broad, flat-topped tablelands across the Colorado Plateau.", fact: "Southern Utah's elevated mesas create dramatic layered horizons during golden hour." },
+            { word: "GORGE", category: "Landform", clue: "A deep, narrow canyon with steep rocky walls.", fact: "Flaming Gorge in northeastern Utah is famous for its vivid red cliffs towering above turquoise water." },
+            { word: "TRAIL", category: "Outdoors", clue: "A backcountry path leading to peaks or waterfalls.", fact: "Utah maintains thousands of miles of trails ranging from alpine switchbacks to slickrock desert routes." },
+            { word: "PEAKS", category: "Landform", clue: "Towering mountain summits along the skyline.", fact: "The Wasatch Front rises more than 7,000 vertical feet above Utah Valley in just a few horizontal miles." },
+            { word: "CREEK", category: "Waterway", clue: "A mountain stream feeding canyon cascades.", fact: "Streams like Battle Creek and Bridal Veil feed lush canyon waterfalls even during dry Utah summers." },
+            { word: "DUNES", category: "Desert Landform", clue: "Wind-sculpted hills of sand in western and southern Utah.", fact: "Coral Pink Sand Dunes State Park gets its signature hue from eroded Navajo sandstone." },
+            { word: "CLIFF", category: "Landform", clue: "A sheer vertical rock face rising above a canyon.", fact: "Zion's Navajo sandstone cliffs tower over 2,000 feet above the Virgin River." },
+            { word: "BASIN", category: "Geography", clue: "A broad depression where water does not drain to the sea.", fact: "Western Utah lies inside the Great Basin, where mountain runoff flows into Great Salt Lake and desert playas." },
+            { word: "SLOPE", category: "Winter & Mountains", clue: "An inclined mountainside beloved by skiers.", fact: "Utah's dry lake-effect powder earned the state its famous trademark: 'The Greatest Snow on Earth.'" },
+            { word: "CAIRN", category: "Hiking", clue: "A small stack of rocks marking a slickrock route.", fact: "Across bare sandstone in Arches and Canyonlands, cairns help hikers stay on trail without damaging fragile desert crust." },
+            { word: "PINES", category: "Mountain Flora", clue: "Evergreen trees clinging to high windswept cliffs.", fact: "Ancient bristlecone pines in Utah's high mountains can live for thousands of years." },
+            { word: "FLATS", category: "Desert Landform", clue: "Vast, mirror-like salt plains west of Salt Lake City.", fact: "The Bonneville Salt Flats span 30,000 acres and turn into a giant natural mirror after a light rain." },
+            { word: "VISTA", category: "Photography", clue: "A sweeping panoramic view from an overlook.", fact: "Dead Horse Point State Park offers one of the most photographed canyon vistas in the American Southwest." },
+            { word: "SHALE", category: "Geology", clue: "Fine-grained layered rock found in Utah's badlands.", fact: "Blue-gray Mancos Shale gives the moonscape hills near Hanksville and Capitol Reef their otherworldly look." },
+            { word: "FROST", category: "Weather", clue: "Crisp morning ice crystals coating alpine meadows.", fact: "Early winter frost on red-rock hoodoos creates rare color contrast for landscape photographers." },
+            { word: "LIGHT", category: "Photography", clue: "The essential ingredient of every golden-hour shot.", fact: "Utah's high elevation and dry desert air produce razor-sharp shadows and vivid sunset alpenglow." }
+        ];
+
+        const KEYBOARD_ROWS = [
+            ["Q","W","E","R","T","Y","U","I","O","P"],
+            ["A","S","D","F","G","H","J","K","L"],
+            ["ENTER","Z","X","C","V","B","N","M","BACK"]
+        ];
+
+        const MAX_GUESSES = 6;
+        const WORD_LENGTH = 5;
+        const STATS_KEY = "utah_wordle_stats_v1";
+
+        let usedIndices = [];
+        let currentPuzzle = null;
+        let currentRow = 0;
+        let currentCol = 0;
+        let guesses = [];
+        let evaluations = [];
+        let keyStates = {};
+        let hintStage = 0;
+        let gameOver = false;
+        let isAnimating = false;
+        let toastTimer = null;
+
+        const boardEl = document.getElementById("board");
+        const keyboardEl = document.getElementById("keyboard");
+        const toastEl = document.getElementById("toast");
+        const hintBtn = document.getElementById("hintBtn");
+        const hintBanner = document.getElementById("hintBanner");
+        const newGameBtn = document.getElementById("newGameBtn");
+        const resultCard = document.getElementById("resultCard");
+        const resultHeading = document.getElementById("resultHeading");
+        const resultWord = document.getElementById("resultWord");
+        const resultFact = document.getElementById("resultFact");
+        const shareBtn = document.getElementById("shareBtn");
+        const playAgainBtn = document.getElementById("playAgainBtn");
+
+        function loadStats() {
+            try {
+                const raw = localStorage.getItem(STATS_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return { played: 0, won: 0, streak: 0, best: 0 };
+        }
+
+        function saveStats(stats) {
+            try {
+                localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+            } catch (e) {}
+        }
+
+        function renderStats() {
+            const s = loadStats();
+            document.getElementById("statPlayed").textContent = s.played;
+            document.getElementById("statWinPct").textContent = s.played ? Math.round((s.won / s.played) * 100) + "%" : "0%";
+            document.getElementById("statStreak").textContent = s.streak;
+            document.getElementById("statBest").textContent = s.best;
+        }
+
+        function showToast(msg, duration = 1800) {
+            toastEl.textContent = msg;
+            toastEl.classList.add("show");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toastEl.classList.remove("show"), duration);
+        }
+
+        function pickNextPuzzle() {
+            if (usedIndices.length >= UTAH_WORDS.length) {
+                usedIndices = [];
+            }
+            const available = UTAH_WORDS.map((_, i) => i).filter(i => !usedIndices.includes(i));
+            const chosenIndex = available[Math.floor(Math.random() * available.length)];
+            usedIndices.push(chosenIndex);
+            return UTAH_WORDS[chosenIndex];
+        }
+
+        function buildBoard() {
+            boardEl.innerHTML = "";
+            for (let r = 0; r < MAX_GUESSES; r++) {
+                const rowEl = document.createElement("div");
+                rowEl.className = "row";
+                rowEl.id = `row-${r}`;
+                for (let c = 0; c < WORD_LENGTH; c++) {
+                    const tile = document.createElement("div");
+                    tile.className = "tile";
+                    tile.id = `tile-${r}-${c}`;
+                    rowEl.appendChild(tile);
+                }
+                boardEl.appendChild(rowEl);
+            }
+        }
+
+        function buildKeyboard() {
+            keyboardEl.innerHTML = "";
+            KEYBOARD_ROWS.forEach(row => {
+                const rowEl = document.createElement("div");
+                rowEl.className = "key-row";
+                row.forEach(k => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "key" + (k.length > 1 ? " wide" : "");
+                    btn.textContent = k === "BACK" ? "⌫" : k;
+                    btn.dataset.key = k;
+                    btn.addEventListener("click", () => handleInput(k));
+                    rowEl.appendChild(btn);
+                });
+                keyboardEl.appendChild(rowEl);
+            });
+        }
+
+        function startNewGame() {
+            currentPuzzle = pickNextPuzzle();
+            currentRow = 0;
+            currentCol = 0;
+            guesses = Array.from({ length: MAX_GUESSES }, () => Array(WORD_LENGTH).fill(""));
+            evaluations = [];
+            keyStates = {};
+            hintStage = 0;
+            gameOver = false;
+            isAnimating = false;
+
+            hintBtn.textContent = "Trail Hint (0/4)";
+            hintBtn.disabled = false;
+            hintBanner.classList.remove("visible");
+            hintBanner.innerHTML = "";
+            resultCard.classList.remove("visible");
+
+            buildBoard();
+            buildKeyboard();
+            renderStats();
+        }
+
+        function evaluateGuess(guess, target) {
+            const result = Array(WORD_LENGTH).fill("absent");
+            const remaining = {};
+
+            // Pass 1: exact matches
+            for (let i = 0; i < WORD_LENGTH; i++) {
+                if (guess[i] === target[i]) {
+                    result[i] = "correct";
+                } else {
+                    remaining[target[i]] = (remaining[target[i]] || 0) + 1;
+                }
+            }
+
+            // Pass 2: misplaced letters respecting frequency
+            for (let i = 0; i < WORD_LENGTH; i++) {
+                if (result[i] === "correct") continue;
+                const ch = guess[i];
+                if (remaining[ch] > 0) {
+                    result[i] = "present";
+                    remaining[ch]--;
+                }
+            }
+            return result;
+        }
+
+        function upgradeKeyState(letter, state) {
+            const rank = { absent: 1, present: 2, correct: 3 };
+            if (!keyStates[letter] || rank[state] > rank[keyStates[letter]]) {
+                keyStates[letter] = state;
+                const keyBtn = keyboardEl.querySelector(`[data-key="${letter}"]`);
+                if (keyBtn) {
+                    keyBtn.classList.remove("absent", "present", "correct");
+                    keyBtn.classList.add(state);
+                }
+            }
+        }
+
+        function submitGuess() {
+            if (currentCol < WORD_LENGTH) {
+                const rowEl = document.getElementById(`row-${currentRow}`);
+                rowEl.classList.remove("shake");
+                void rowEl.offsetWidth;
+                rowEl.classList.add("shake");
+                showToast("Enter all 5 letters");
+                return;
+            }
+
+            const guessStr = guesses[currentRow].join("");
+            const evalRow = evaluateGuess(guessStr, currentPuzzle.word);
+            evaluations.push(evalRow);
+            isAnimating = true;
+
+            for (let c = 0; c < WORD_LENGTH; c++) {
+                const tile = document.getElementById(`tile-${currentRow}-${c}`);
+                setTimeout(() => {
+                    tile.classList.add("flip");
+                    setTimeout(() => {
+                        tile.classList.add(evalRow[c]);
+                        upgradeKeyState(guessStr[c], evalRow[c]);
+                    }, 220);
+                }, c * 140);
+            }
+
+            const totalDelay = WORD_LENGTH * 140 + 380;
+            setTimeout(() => {
+                isAnimating = false;
+                const won = guessStr === currentPuzzle.word;
+                if (won) {
+                    finishGame(true, currentRow + 1);
+                } else if (currentRow === MAX_GUESSES - 1) {
+                    finishGame(false, MAX_GUESSES);
+                } else {
+                    currentRow++;
+                    currentCol = 0;
+                }
+            }, totalDelay);
+        }
+
+        function finishGame(won, tries) {
+            gameOver = true;
+            hintBtn.disabled = true;
+
+            const stats = loadStats();
+            stats.played += 1;
+            if (won) {
+                stats.won += 1;
+                stats.streak += 1;
+                if (stats.streak > stats.best) stats.best = stats.streak;
+                const praise = ["Summit Shot!", "Alpenglow!", "Trailblazer!", "Solid Framing!", "Made Camp!", "Just Before Dark!"];
+                resultHeading.textContent = `${praise[tries - 1] || "Solved!"} (${tries}/6)`;
+                showToast("Nice work!");
+            } else {
+                stats.streak = 0;
+                resultHeading.textContent = "Out of Light — Better Luck Next Trail!";
+            }
+            saveStats(stats);
+            renderStats();
+
+            resultWord.textContent = currentPuzzle.word;
+            resultFact.textContent = currentPuzzle.fact;
+            resultCard.classList.add("visible");
+        }
+
+        function handleInput(key) {
+            if (gameOver || isAnimating) return;
+
+            if (key === "BACK") {
+                if (currentCol > 0) {
+                    currentCol--;
+                    guesses[currentRow][currentCol] = "";
+                    const tile = document.getElementById(`tile-${currentRow}-${currentCol}`);
+                    tile.textContent = "";
+                    tile.classList.remove("filled");
+                }
+                return;
+            }
+
+            if (key === "ENTER") {
+                submitGuess();
+                return;
+            }
+
+            if (/^[A-Z]$/.test(key) && currentCol < WORD_LENGTH) {
+                guesses[currentRow][currentCol] = key;
+                const tile = document.getElementById(`tile-${currentRow}-${currentCol}`);
+                tile.textContent = key;
+                tile.classList.add("filled");
+                currentCol++;
+            }
+        }
+
+        document.addEventListener("keydown", (e) => {
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            if (e.key === "Backspace") {
+                handleInput("BACK");
+            } else if (e.key === "Enter") {
+                handleInput("ENTER");
+            } else if (/^[a-zA-Z]$/.test(e.key)) {
+                handleInput(e.key.toUpperCase());
+            }
+        });
+
+        hintBtn.addEventListener("click", () => {
+            if (gameOver) return;
+            const word = currentPuzzle.word;
+            const vowels = (word.match(/[AEIOU]/g) || []).length;
+            const vowelText = vowels === 1 ? "1 vowel" : `${vowels} vowels`;
+
+            if (hintStage === 0) {
+                hintStage = 1;
+                hintBtn.textContent = "Trail Hint (1/4)";
+                hintBanner.innerHTML = `<strong>1. Category:</strong> ${currentPuzzle.category}`;
+                hintBanner.classList.add("visible");
+            } else if (hintStage === 1) {
+                hintStage = 2;
+                hintBtn.textContent = "Trail Hint (2/4)";
+                hintBanner.innerHTML += `<br><strong>2. Clue:</strong> ${currentPuzzle.clue}`;
+            } else if (hintStage === 2) {
+                hintStage = 3;
+                hintBtn.textContent = "Trail Hint (3/4)";
+                hintBanner.innerHTML += `<br><strong>3. Pattern:</strong> Starts with <strong>${word[0]}</strong> and has <strong>${vowelText}</strong>.`;
+            } else if (hintStage === 3) {
+                hintStage = 4;
+                hintBtn.textContent = "Trail Hint (4/4)";
+                hintBtn.disabled = true;
+
+                // Pick an unsolved position (preferring positions 2–5 so it doesn't repeat Hint 3)
+                const solvedPositions = new Set();
+                evaluations.forEach(row => {
+                    row.forEach((status, idx) => {
+                        if (status === "correct") solvedPositions.add(idx);
+                    });
+                });
+
+                let revealIdx = [1, 2, 3, 4].find(i => !solvedPositions.has(i));
+                if (revealIdx === undefined) revealIdx = 0;
+
+                hintBanner.innerHTML += `<br><strong>4. Letter Reveal:</strong> Letter #${revealIdx + 1} is <strong>${word[revealIdx]}</strong>.`;
+            }
+        });
+
+        shareBtn.addEventListener("click", () => {
+            const won = evaluations.length > 0 && evaluations[evaluations.length - 1].every(s => s === "correct");
+            const score = won ? `${evaluations.length}/6` : "X/6";
+            const grid = evaluations.map(row =>
+                row.map(s => (s === "correct" ? "🟩" : s === "present" ? "🟨" : "⬛")).join("")
+            ).join("\n");
+            const text = `Utah Wordle 🏔️ ${score}\n${grid}`;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => showToast("Share grid copied!"));
+            } else {
+                showToast("Copy unavailable in this browser");
+            }
+        });
+
+        newGameBtn.addEventListener("click", startNewGame);
+        playAgainBtn.addEventListener("click", startNewGame);
+
+        startNewGame();
+    </script>
+</body>
+</html>
